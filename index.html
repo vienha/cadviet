@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CadViet — Phần mềm CAD tiếng Việt có AI cho ngành địa chính</title>
+<meta name="description" content="CadViet: vẽ và chỉnh sửa DWG/DXF bằng tiếng Việt, AI xử lý số liệu RTK, số hoá bản đồ địa chính, kiểm tra lỗi topology, phát hiện biến động đất đai. Chạy offline, dữ liệu không rời máy.">
+<meta property="og:title" content="CadViet — CAD tiếng Việt có AI cho ngành địa chính">
+<meta property="og:description" content="Từ số liệu RTK đến sơ đồ thửa, hồ sơ kỹ thuật, số hoá bản đồ giấy, kiểm tra lỗi và phát hiện biến động — trong một phần mềm, chạy ngay trên máy.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231d4ed8'/%3E%3Ctext x='32' y='42' font-family='Segoe UI,Arial' font-size='26' font-weight='700' fill='white' text-anchor='middle'%3ECV%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#0f172a; --ink-2:#334155; --muted:#64748b; --line:#e2e8f0;
+    --bg:#ffffff; --bg-2:#f6f8fb; --brand:#1d4ed8; --brand-d:#0f3d6e; --brand-l:#e8f0fb;
+    --land:#16a34a; --warn:#d97706; --err:#dc2626;
+    --r:14px; --max:1140px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{overflow-x:hidden;margin:0;font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  img,svg{display:block;max-width:100%}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+  h1,h2,h3{line-height:1.2;margin:0;color:var(--ink);letter-spacing:-.01em}
+  h2{font-size:clamp(26px,3.2vw,36px)}
+  h3{font-size:19px}
+  p{margin:0}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+  .lead{font-size:18px;color:var(--ink-2)}
+  section{padding:88px 0}
+  .sec-head{max-width:720px;margin:0 0 44px}
+  .sec-head h2{margin:8px 0 12px}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border-radius:10px;font-weight:600;font-size:16px;border:1.5px solid transparent;transition:transform .15s,box-shadow .15s,background .15s}
+  .btn:hover{text-decoration:none;transform:translateY(-1px)}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 6px 18px rgba(29,78,216,.28)}
+  .btn-primary:hover{background:#1e40af}
+  .btn-ghost{border-color:#cbd5e1;color:var(--ink);background:#fff}
+  .btn-ghost:hover{border-color:var(--brand);color:var(--brand)}
+
+  /* Header */
+  header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:66px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--ink)}
+  .logo:hover{text-decoration:none}
+  .logo i{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--brand);color:#fff;font-style:normal;font-size:14px;letter-spacing:.5px}
+  .nav ul{display:flex;gap:26px;list-style:none;margin:0;padding:0}
+  .nav ul a{color:var(--ink-2);font-size:15px;font-weight:500}
+  .nav ul a:hover{color:var(--brand);text-decoration:none}
+  .nav .btn{padding:9px 16px;font-size:15px}
+  @media (max-width:880px){.nav ul{display:none}}
+
+  /* Hero */
+  .hero{padding:72px 0 80px;background:
+     radial-gradient(1100px 500px at 85% -10%,#dbeafe 0,transparent 60%),
+     radial-gradient(700px 400px at -10% 110%,#dcfce7 0,transparent 60%),var(--bg)}
+  .hero-grid>*,.feature>*,.two>*{min-width:0}
+  .hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+  .hero h1{font-size:clamp(34px,4.6vw,54px);margin:14px 0 18px}
+  .hero h1 span{color:var(--brand)}
+  .hero .lead{max-width:560px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 26px}
+  .badges{display:flex;flex-wrap:wrap;gap:10px 18px;font-size:14px;color:var(--ink-2)}
+  .badges span{display:inline-flex;align-items:center;gap:7px}
+  .badges span::before{content:"";width:16px;height:16px;border-radius:50%;background:var(--land) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.5L12 5.4' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+  @media (max-width:960px){.hero-grid{grid-template-columns:1fr}.hero{padding-top:48px}}
+
+  /* App mockup */
+  .app{border-radius:16px;background:#fff;border:1px solid #cbd5e1;box-shadow:0 30px 60px -20px rgba(15,23,42,.35),0 8px 20px -8px rgba(15,23,42,.18);overflow:hidden}
+  .app-bar{display:flex;align-items:center;gap:7px;padding:10px 14px;background:#f1f5f9;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .app-bar b{width:11px;height:11px;border-radius:50%;background:#cbd5e1}
+  .app-bar em{font-style:normal;margin-left:10px}
+  .app-menu{display:flex;gap:16px;padding:6px 14px;font-size:12px;color:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden}
+  .app-menu .on{color:var(--brand);font-weight:600}
+  .app-body{display:grid;grid-template-columns:1fr 168px}
+  .canvas{background:#0b1220;position:relative}
+  .panel{border-left:1px solid var(--line);padding:12px;font-size:11.5px;color:var(--ink-2)}
+  .panel h4{margin:0 0 8px;font-size:12px;color:var(--ink)}
+  .panel .row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .panel .row b{font-weight:600;color:var(--ink)}
+  .pill{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10.5px;font-weight:600}
+  .p-err{background:#fee2e2;color:var(--err)} .p-warn{background:#fef3c7;color:#b45309} .p-ok{background:#dcfce7;color:#15803d}
+  .app-cmd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:11.5px Consolas,monospace;color:#94a3b8;background:#0b1220;border-top:1px solid #1e293b;padding:7px 12px}
+  @media (max-width:520px){.app-body{grid-template-columns:1fr}.panel{display:none}}
+
+  /* Strip */
+  .strip{padding:26px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg-2)}
+  .strip ul{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 40px;list-style:none;margin:0;padding:0;color:var(--ink-2);font-size:15px}
+  .strip b{color:var(--ink)}
+
+  /* Problems */
+  .problems{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .prob{padding:24px;border-radius:var(--r);background:var(--bg-2);border:1px solid var(--line)}
+  .prob h3{font-size:17px;margin-bottom:8px}
+  .prob p{color:var(--ink-2);font-size:15px}
+  .prob .arrow{margin-top:14px;font-size:14.5px;color:var(--brand-d);font-weight:600}
+  @media (max-width:880px){.problems{grid-template-columns:1fr}}
+
+  /* Features */
+  #tinh-nang{background:var(--bg-2)}
+  .feature{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:44px 0;border-top:1px solid var(--line)}
+  .feature:first-of-type{border-top:0;padding-top:0}
+  .feature.flip .f-text{order:2}
+  .f-tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--brand);letter-spacing:.04em;text-transform:uppercase}
+  .f-tag i{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;font-style:normal;font-size:13px}
+  .f-text h3{font-size:26px;margin:12px 0 12px}
+  .f-text>p{color:var(--ink-2);margin-bottom:16px}
+  .checks{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .checks li{position:relative;padding-left:28px;font-size:15.5px;color:var(--ink-2)}
+  .checks li::before{content:"";position:absolute;left:0;top:4px;width:18px;height:18px;border-radius:5px;background:var(--brand-l) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.2l2.6 2.5L12 5.4' fill='none' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+  .checks b{color:var(--ink)}
+  .f-art{border-radius:var(--r);background:#fff;border:1px solid var(--line);box-shadow:0 18px 40px -18px rgba(15,23,42,.25);padding:18px}
+  .f-art figcaption{font-size:13px;color:var(--muted);margin-top:10px;text-align:center}
+  @media (max-width:880px){.feature{grid-template-columns:1fr;gap:28px}.feature.flip .f-text{order:0}}
+
+  /* Steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+  .step{position:relative;padding:26px 22px 22px;border-radius:var(--r);border:1px solid var(--line);background:#fff;counter-increment:s}
+  .step::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;margin-bottom:14px}
+  .step h3{font-size:17px;margin-bottom:6px}
+  .step p{font-size:14.5px;color:var(--ink-2)}
+  .step small{display:block;margin-top:10px;font-size:12.5px;color:var(--muted)}
+  @media (max-width:960px){.steps{grid-template-columns:1fr 1fr}}
+  @media (max-width:560px){.steps{grid-template-columns:1fr}}
+
+  /* Outputs */
+  .outputs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .out{padding:20px;border-radius:12px;border:1px solid var(--line);background:#fff}
+  .out b{display:block;font-size:16px;margin-bottom:4px}
+  .out span{font-size:14px;color:var(--ink-2)}
+  @media (max-width:880px){.outputs{grid-template-columns:1fr 1fr}}
+
+  /* Trust */
+  #bao-mat{background:var(--brand-d);color:#dbeafe}
+  #bao-mat h2,#bao-mat h3{color:#fff}
+  #bao-mat .eyebrow{color:#93c5fd}
+  #bao-mat .lead{color:#bfdbfe}
+  .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .t{padding:24px;border-radius:var(--r);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}
+  .t h3{font-size:17px;margin-bottom:8px}
+  .t p{font-size:15px;color:#cbd5e1}
+  @media (max-width:880px){.trust{grid-template-columns:1fr}}
+
+  /* Requirements & license */
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .card{padding:28px;border-radius:var(--r);border:1px solid var(--line);background:#fff}
+  .card h3{margin-bottom:14px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td{padding:10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{color:var(--muted);width:42%;padding-right:12px}
+  tr:last-child td{border-bottom:0}
+  ol.act{margin:0;padding-left:20px;display:grid;gap:10px;color:var(--ink-2)}
+  ol.act b{color:var(--ink)}
+  @media (max-width:880px){.two{grid-template-columns:1fr}}
+
+  /* FAQ */
+  #hoi-dap{background:var(--bg-2)}
+  .faq{max-width:820px}
+  details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0 20px;margin-bottom:12px}
+  summary{cursor:pointer;list-style:none;padding:18px 28px 18px 0;font-weight:600;position:relative}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";position:absolute;right:0;top:14px;font-size:22px;color:var(--brand);font-weight:400}
+  details[open] summary::after{content:"–"}
+  details p{padding:0 0 18px;color:var(--ink-2)}
+
+  /* CTA */
+  .cta{text-align:center;padding:96px 0;background:
+     radial-gradient(800px 300px at 50% 0,#dbeafe 0,transparent 70%),#fff}
+  .cta h2{max-width:760px;margin:0 auto 14px}
+  .cta .lead{max-width:640px;margin:0 auto 30px}
+  .cta .mail{display:inline-block;margin-top:18px;font-size:15px;color:var(--muted)}
+
+  footer{border-top:1px solid var(--line);padding:28px 0;font-size:14px;color:var(--muted)}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+
+  .reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap nav">
+    <a class="logo" href="#"><i>CV</i>CadViet</a>
+    <ul>
+      <li><a href="#tinh-nang">Tính năng</a></li>
+      <li><a href="#quy-trinh">Quy trình</a></li>
+      <li><a href="#bao-mat">Dữ liệu &amp; bảo mật</a></li>
+      <li><a href="#cai-dat">Cài đặt</a></li>
+      <li><a href="#hoi-dap">Hỏi đáp</a></li>
+    </ul>
+    <a class="btn btn-primary" href="#lien-he">Dùng thử</a>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Phần mềm CAD cho ngành địa chính</span>
+      <h1>Từ số liệu đo đến hồ sơ thửa đất, <span>nhanh hơn với AI</span></h1>
+      <p class="lead">CadViet là phần mềm CAD tiếng Việt mở được bản vẽ AutoCAD, kèm các công cụ AI dành riêng cho cán bộ đo đạc – địa chính: xử lý số liệu RTK, số hoá bản đồ giấy, kiểm tra lỗi bản đồ và phát hiện biến động đất đai.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#lien-he">Nhận bản dùng thử
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-ghost" href="#tinh-nang">Xem tính năng</a>
+      </div>
+      <div class="badges">
+        <span>Mở DWG / DXF đến AutoCAD 2026</span>
+        <span>Toạ độ VN-2000</span>
+        <span>Chạy offline, không cần Internet</span>
+      </div>
+    </div>
+
+    <div class="app" aria-label="Minh hoạ giao diện CadViet">
+      <div class="app-bar"><b></b><b></b><b></b><em>CadViet — To_ban_do_12.dwg</em></div>
+      <div class="app-menu"><span>Tệp</span><span>Vẽ</span><span>Sửa</span><span class="on">Địa chính</span><span>Tiện ích</span><span>Trợ giúp</span></div>
+      <div class="app-body">
+        <div class="canvas">
+          <svg viewBox="0 0 400 300" role="img" aria-label="Bản đồ thửa đất với lỗi được đánh dấu">
+            <defs>
+              <pattern id="g" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#16223a" stroke-width="1"/></pattern>
+            </defs>
+            <rect width="400" height="300" fill="url(#g)"/>
+            <!-- road -->
+            <path d="M0 214 L400 186 L400 214 L0 242Z" fill="#1e293b"/>
+            <text x="230" y="208" fill="#64748b" font-size="10" font-family="Segoe UI,Arial" transform="rotate(-4 230 208)">Đường Lê Lợi</text>
+            <!-- parcels -->
+            <g fill="rgba(34,197,94,.10)" stroke="#e2e8f0" stroke-width="1.4">
+              <path d="M28 40 L118 34 L124 120 L34 128Z"/>
+              <path d="M118 34 L206 30 L210 116 L124 120Z"/>
+              <path d="M206 30 L300 26 L306 112 L210 116Z"/>
+              <path d="M300 26 L376 24 L380 108 L306 112Z"/>
+              <path d="M34 128 L124 120 L130 205 L40 212Z"/>
+              <path d="M124 120 L210 116 L214 198 L130 205Z" fill="rgba(29,78,216,.28)" stroke="#60a5fa" stroke-width="2"/>
+              <path d="M210 116 L306 112 L310 190 L214 198Z"/>
+              <path d="M306 112 L380 108 L382 184 L310 190Z"/>
+            </g>
+            <!-- frontage -->
+            <path d="M130 205 L214 198" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
+            <!-- labels -->
+            <g font-family="Segoe UI,Arial" font-size="11" fill="#cbd5e1" text-anchor="middle">
+              <text x="76" y="84">128</text><text x="76" y="97" font-size="9" fill="#64748b">412.6 m²</text>
+              <text x="164" y="80">129</text><text x="164" y="93" font-size="9" fill="#64748b">385.1 m²</text>
+              <text x="256" y="76">130</text><text x="256" y="89" font-size="9" fill="#64748b">402.9 m²</text>
+              <text x="342" y="72">131</text><text x="342" y="85" font-size="9" fill="#64748b">318.4 m²</text>
+              <text x="82" y="170">142</text><text x="82" y="183" font-size="9" fill="#64748b">371.0 m²</text>
+              <text x="170" y="160" fill="#fff" font-weight="700">143</text><text x="170" y="173" font-size="9" fill="#bfdbfe">ONT · 352.8 m²</text>
+              <text x="262" y="156">144</text><text x="262" y="169" font-size="9" fill="#64748b">380.2 m²</text>
+              <text x="345" y="152">145</text><text x="345" y="165" font-size="9" fill="#64748b">296.7 m²</text>
+            </g>
+            <text x="172" y="194" font-family="Segoe UI,Arial" font-size="9" fill="#fbbf24" text-anchor="middle">N 12.5m</text>
+            <!-- corner points -->
+            <g fill="#f87171"><circle cx="124" cy="120" r="3"/><circle cx="210" cy="116" r="3"/><circle cx="214" cy="198" r="3"/><circle cx="130" cy="205" r="3"/></g>
+            <!-- error markers -->
+            <g fill="none" stroke="#ef4444" stroke-width="1.8">
+              <circle cx="300" cy="26" r="9"/><circle cx="380" cy="108" r="9" stroke="#f59e0b"/>
+            </g>
+          </svg>
+        </div>
+        <div class="panel">
+          <h4>Kiểm tra lỗi</h4>
+          <div class="row"><span>Thửa hở</span><span class="pill p-err">2</span></div>
+          <div class="row"><span>Chồng lấn</span><span class="pill p-warn">1</span></div>
+          <div class="row"><span>Ranh treo</span><span class="pill p-warn">3</span></div>
+          <div class="row"><span>Trùng số thửa</span><span class="pill p-ok">0</span></div>
+          <h4 style="margin-top:14px">Thửa 143</h4>
+          <div class="row"><span>Diện tích</span><b>352.8 m²</b></div>
+          <div class="row"><span>Mặt tiền</span><b>Bắc</b></div>
+          <div class="row"><span>Loại</span><b>Mặt tiền</b></div>
+        </div>
+      </div>
+      <div class="app-cmd">Lệnh: KIEMTRALOI · Đã sửa 5 lỗi an toàn trong dung sai 0,2 m</div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <ul class="wrap">
+    <li><b>Giao diện tiếng Việt</b> &amp; English</li>
+    <li>Đọc/ghi <b>DWG, DXF</b></li>
+    <li>Xuất <b>SHP, GeoJSON</b> cho QGIS, ArcGIS</li>
+    <li>Hồ sơ <b>HTML/PDF</b>, bảng <b>Excel</b></li>
+  </ul>
+</div>
+
+<!-- PROBLEMS -->
+<section>
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Vì sao CadViet</span>
+      <h2>Những việc tốn nhiều giờ nhất, giờ chỉ còn vài cú bấm</h2>
+      <p class="lead">CadViet được làm cho công việc hằng ngày của người đo đạc, lập bản đồ và quản lý đất đai.</p>
+    </div>
+    <div class="problems">
+      <div class="prob reveal">
+        <h3>Nối điểm RTK bằng tay</h3>
+        <p>Hàng trăm điểm đo lặp, điểm lệch, điểm không FIXED; nối sai thứ tự là sai cả thửa.</p>
+        <p class="arrow">→ AI lọc điểm, gộp điểm trùng và tự nối ranh theo từng thửa.</p>
+      </div>
+      <div class="prob reveal">
+        <h3>Số hoá bản đồ giấy cũ</h3>
+        <p>Tờ bản đồ quét phải vẽ lại từng ranh thửa, gõ lại từng số thửa và diện tích.</p>
+        <p class="arrow">→ AI nhận diện ranh thửa và tự đọc số thửa, diện tích, số tờ, tỷ lệ.</p>
+      </div>
+      <div class="prob reveal">
+        <h3>Soát lỗi bản đồ trước khi nộp</h3>
+        <p>Thửa hở, chồng lấn, ranh treo, trùng số thửa — khó thấy bằng mắt, dễ bị trả hồ sơ.</p>
+        <p class="arrow">→ Kiểm tra toàn tờ, phóng tới từng lỗi và sửa tự động trong dung sai.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="tinh-nang">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Tính năng</span>
+      <h2>Bốn bộ công cụ AI cho địa chính, trên một nền CAD quen thuộc</h2>
+      <p class="lead">Mọi kết quả nằm trên các layer riêng của bản vẽ, dễ xem lại, bật tắt và chỉnh sửa như đối tượng CAD bình thường.</p>
+    </div>
+
+    <!-- 1 -->
+    <div class="feature reveal">
+      <div class="f-text">
+        <span class="f-tag"><i>1</i>Đo đạc &amp; lập bản đồ</span>
+        <h3>Từ tệp RTK đến sơ đồ thửa và hồ sơ kỹ thuật</h3>
+        <p>Đưa tệp CSV/TXT/DAT xuất từ máy GNSS/RTK vào, CadViet làm phần việc lặp lại cho bạn.</p>
+        <ul class="checks">
+          <li><b>Xử lý số liệu RTK:</b> tự nhận cột, lọc điểm không FIXED, cảnh báo điểm đo lặp lệch quá 5 cm.</li>
+          <li><b>Tự nối điểm thành ranh thửa</b> theo mã điểm (T1, T128…), không cần đo lần lượt quanh thửa.</li>
+          <li><b>Nhận diện góc thửa</b>, bỏ điểm đo dọc cạnh khỏi đường ranh.</li>
+          <li><b>Sơ đồ thửa</b> có số hiệu góc, chiều dài cạnh, diện tích, bảng toạ độ.</li>
+          <li><b>Hồ sơ kỹ thuật thửa đất</b> xuất HTML (in/lưu PDF) và bảng toạ độ Excel.</li>
+          <li><b>Hướng đường giao thông:</b> cạnh mặt tiền, hướng (8 hướng), chiều dài mặt tiền, tên đường; phân loại mặt tiền / lô góc / hai mặt tiền.</li>
+        </ul>
+      </div>
+      <figure class="f-art" style="margin:0">
+        <svg viewBox="0 0 420 280" role="img" aria-label="Sơ đồ thửa với số hiệu góc và chiều dài cạnh">
+          <rect width="420" height="280" fill="#f8fafc" rx="8"/>
+          <g fill="#94a3b8"><circle cx="70" cy="60" r="3"/><circle cx="118" cy="56" r="3"/><circle cx="172" cy="52" r="3"/><circle cx="230" cy="48" r="3"/><circle cx="246" cy="130" r="3"/><circle cx="258" cy="214" r="3"/><circle cx="160" cy="222" r="3"/><circle cx="82" cy="228" r="3"/><circle cx="76" cy="140" r="3"/></g>
+          <path d="M70 60 L230 48 L258 214 L82 228Z" fill="rgba(29,78,216,.08)" stroke="#1d4ed8" stroke-width="2.2"/>
+          <g fill="#dc2626"><circle cx="70" cy="60" r="5"/><circle cx="230" cy="48" r="5"/><circle cx="258" cy="214" r="5"/><circle cx="82" cy="228" r="5"/></g>
+          <g font-family="Segoe UI,Arial" font-size="13" font-weight="700" fill="#0f172a">
+            <text x="54" y="52">1</text><text x="238" y="42">2</text><text x="266" y="226">3</text><text x="66" y="244">4</text>
+          </g>
+          <g font-family="Segoe UI,Arial" font-size="11" fill="#475569" text-anchor="middle">
+            <text x="150" y="44">16.05</text><text x="262" y="132" transform="rotate(80 262 132)">16.83</text>
+            <text x="170" y="236">17.65</text><text x="62" y="144" transform="rotate(-86 62 144)">16.83</text>
+          </g>
+          <text x="164" y="132" font-family="Segoe UI,Arial" font-size="15" font-weight="700" fill="#0f3d6e" text-anchor="middle">Thửa 143</text>
+          <text x="164" y="152" font-family="Segoe UI,Arial" font-size="12" fill="#334155" text-anchor="middle">ONT · 352.8 m²</text>
+          <g font-family="Consolas,monospace" font-size="10.5" fill="#334155">
+            <rect x="292" y="40" width="114" height="104" rx="6" fill="#fff" stroke="#e2e8f0"/>
+            <text x="300" y="58" font-family="Segoe UI,Arial" font-weight="700" fill="#0f172a">Toạ độ góc thửa</text>
+            <text x="300" y="78">1  1188 422.31</text><text x="300" y="94">2  1188 425.14</text>
+            <text x="300" y="110">3  1188 408.62</text><text x="300" y="126">4  1188 405.70</text>
+          </g>
+        </svg>
+        <figcaption>Điểm đo được nối thành ranh, nhận diện góc thửa và lập sơ đồ tự động</figcaption>
+      </figure>
+    </div>
+
+    <!-- 2 -->
+    <div class="feature flip reveal">
+      <div class="f-text">
+        <span class="f-tag"><i>2</i>Số hoá bản đồ</span>
+        <h3>Biến bản đồ giấy, ảnh, PDF thành thửa đất có toạ độ</h3>
+        <p>Quét trực tiếp từ máy scan hoặc mở ảnh, PDF. AI tách nét, dựng thửa và đọc chữ trên bản đồ.</p>
+        <ul class="checks">
+          <li><b>Nhận diện ranh thửa</b> và tự đọc số thửa, diện tích ghi trên bản đồ, số tờ, tỷ lệ.</li>
+          <li><b>Nắn toạ độ VN-2000</b> theo tỷ lệ/DPI hoặc từ 3 điểm khống chế trở lên khi giấy co giãn.</li>
+          <li><b>Ước tính tỷ lệ</b> theo diện tích ghi trên bản đồ khi không rõ tỷ lệ.</li>
+          <li>Cột <b>Chênh %</b> giúp tìm ngay thửa có diện tích lệch so với số ghi.</li>
+          <li>Đưa vào bản vẽ hoặc <b>xuất SHP / DXF / GeoJSON</b> theo kinh tuyến trục từng tỉnh.</li>
+        </ul>
+      </div>
+      <figure class="f-art" style="margin:0">
+        <svg viewBox="0 0 420 280" role="img" aria-label="Bản đồ quét được chuyển thành thửa vector">
+          <defs>
+            <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fdf6e3"/><stop offset="1" stop-color="#efe3c4"/></linearGradient>
+          </defs>
+          <rect x="10" y="20" width="180" height="240" rx="4" fill="url(#paper)" transform="rotate(-2 100 140)"/>
+          <g stroke="#6b5b3e" stroke-width="1.3" fill="none" transform="rotate(-2 100 140)" opacity=".85">
+            <path d="M24 40 L176 38 L178 246 L26 248Z"/><path d="M24 110 L178 106"/><path d="M26 180 L178 176"/>
+            <path d="M92 39 L94 247"/><path d="M134 38 L132 108"/><path d="M136 177 L138 246" stroke-dasharray="4 3"/>
+          </g>
+          <g font-family="Georgia,serif" font-size="11" fill="#5b4a2e" transform="rotate(-2 100 140)">
+            <text x="48" y="78">57</text><text x="108" y="70">58</text><text x="148" y="70">59</text>
+            <text x="48" y="148">71</text><text x="128" y="146">72</text><text x="48" y="218">86</text><text x="108" y="216">87</text><text x="152" y="216">88</text>
+          </g>
+          <path d="M200 140 h26" stroke="#1d4ed8" stroke-width="2.4" marker-end="url(#ah)"/>
+          <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#1d4ed8"/></marker></defs>
+          <g stroke="#1d4ed8" stroke-width="1.8" fill="rgba(29,78,216,.07)">
+            <path d="M240 38 h66 v70 h-66Z"/><path d="M306 38 h40 v70 h-40Z"/><path d="M346 38 h44 v70 h-44Z"/>
+            <path d="M240 108 h66 v70 h-66Z"/><path d="M306 108 h84 v70 h-84Z"/>
+            <path d="M240 178 h66 v72 h-66Z"/><path d="M306 178 h44 v72 h-44Z"/><path d="M350 178 h40 v72 h-40Z" fill="rgba(239,68,68,.15)" stroke="#ef4444"/>
+          </g>
+          <g font-family="Segoe UI,Arial" font-size="11" font-weight="600" fill="#0f3d6e" text-anchor="middle">
+            <text x="273" y="77">57</text><text x="326" y="77">58</text><text x="368" y="77">59</text>
+            <text x="273" y="147">71</text><text x="348" y="147">72</text><text x="273" y="218">86</text><text x="328" y="218">87</text><text x="370" y="218" fill="#b91c1c">88</text>
+          </g>
+          <text x="370" y="232" font-family="Segoe UI,Arial" font-size="9" fill="#b91c1c" text-anchor="middle">Chênh 7%</text>
+        </svg>
+        <figcaption>Thửa nền đỏ là thửa cần kiểm tra lại</figcaption>
+      </figure>
+    </div>
+
+    <!-- 3 -->
+    <div class="feature reveal">
+      <div class="f-text">
+        <span class="f-tag"><i>3</i>Kiểm tra &amp; sửa lỗi</span>
+        <h3>Soát lỗi topology cả tờ bản đồ trong vài giây</h3>
+        <p>Vừa xem danh sách lỗi vừa thao tác trên bản vẽ. Bấm vào lỗi để phóng tới đúng chỗ.</p>
+        <ul class="checks">
+          <li>Thửa hở, <b>chồng lấn</b>, vùng trống giữa các thửa, ranh không khép kín.</li>
+          <li>Ranh hụt / thừa / treo, ranh tự cắt, đối tượng trùng lặp.</li>
+          <li>Thửa không có diện tích, <b>thiếu hoặc trùng số thửa</b>.</li>
+          <li><b>Sửa tất cả lỗi an toàn</b> trong phạm vi dung sai, có hoàn tác.</li>
+          <li>Đánh dấu lỗi lên bản vẽ và <b>xuất báo cáo HTML</b>.</li>
+        </ul>
+      </div>
+      <figure class="f-art" style="margin:0">
+        <svg viewBox="0 0 420 280" role="img" aria-label="Danh sách lỗi bản đồ địa chính">
+          <rect width="420" height="280" rx="8" fill="#fff"/>
+          <g font-family="Segoe UI,Arial" font-size="12">
+            <rect x="12" y="12" width="396" height="30" rx="6" fill="#e8f0fb"/>
+            <text x="24" y="32" font-weight="700" fill="#0f3d6e">Loại lỗi</text><text x="200" y="32" font-weight="700" fill="#0f3d6e">Vị trí</text><text x="300" y="32" font-weight="700" fill="#0f3d6e">Mức độ</text>
+            <g fill="#334155">
+              <text x="24" y="66">Thửa hở 0,08 m</text><text x="200" y="66">Thửa 130</text>
+              <text x="24" y="98">Chồng lấn 1,2 m²</text><text x="200" y="98">129 / 143</text>
+              <text x="24" y="130">Ranh treo</text><text x="200" y="130">gần thửa 145</text>
+              <text x="24" y="162">Trùng số thửa</text><text x="200" y="162">Thửa 88</text>
+              <text x="24" y="194">Ranh không khép kín</text><text x="200" y="194">Thửa 131</text>
+              <text x="24" y="226">Đối tượng trùng lặp</text><text x="200" y="226">3 đường</text>
+            </g>
+            <g font-size="11" font-weight="600">
+              <rect x="300" y="54" width="62" height="18" rx="9" fill="#dcfce7"/><text x="331" y="67" text-anchor="middle" fill="#15803d">An toàn</text>
+              <rect x="300" y="86" width="62" height="18" rx="9" fill="#fef3c7"/><text x="331" y="99" text-anchor="middle" fill="#b45309">Xem lại</text>
+              <rect x="300" y="118" width="62" height="18" rx="9" fill="#dcfce7"/><text x="331" y="131" text-anchor="middle" fill="#15803d">An toàn</text>
+              <rect x="300" y="150" width="62" height="18" rx="9" fill="#fee2e2"/><text x="331" y="163" text-anchor="middle" fill="#b91c1c">Lớn</text>
+              <rect x="300" y="182" width="62" height="18" rx="9" fill="#dcfce7"/><text x="331" y="195" text-anchor="middle" fill="#15803d">An toàn</text>
+              <rect x="300" y="214" width="62" height="18" rx="9" fill="#dcfce7"/><text x="331" y="227" text-anchor="middle" fill="#15803d">An toàn</text>
+            </g>
+            <g stroke="#e2e8f0"><path d="M12 80h396M12 112h396M12 144h396M12 176h396M12 208h396M12 240h396"/></g>
+            <rect x="12" y="250" width="170" height="24" rx="6" fill="#1d4ed8"/><text x="97" y="266" text-anchor="middle" fill="#fff" font-weight="600" font-size="11.5">Sửa tất cả lỗi an toàn</text>
+            <rect x="190" y="250" width="110" height="24" rx="6" fill="#fff" stroke="#cbd5e1"/><text x="245" y="266" text-anchor="middle" fill="#334155" font-size="11.5">Xuất báo cáo</text>
+          </g>
+        </svg>
+        <figcaption>Dung sai bắt điểm mặc định 0,2 m, chỉnh được theo tỷ lệ bản đồ</figcaption>
+      </figure>
+    </div>
+
+    <!-- 4 -->
+    <div class="feature flip reveal">
+      <div class="f-text">
+        <span class="f-tag"><i>4</i>Biến động đất đai</span>
+        <h3>So sánh hai thời kỳ, chỉ ra những gì đã thay đổi</h3>
+        <p>Dùng bản đồ DWG, DXF, SHP, GeoJSON hai thời kỳ, có thể kèm ảnh vệ tinh, máy bay hoặc flycam có toạ độ.</p>
+        <ul class="checks">
+          <li><b>Tách / hợp thửa</b>, thay đổi ranh giới, thửa mới / mất, đổi số thửa, đổi loại đất.</li>
+          <li><b>Nhà, công trình mới</b>, cơi nới, phá dỡ.</li>
+          <li>Khu vực nghi <b>sử dụng sai mục đích</b>, lấn ra đường / kênh, phân lô đất nông nghiệp.</li>
+          <li>Mỗi kết quả có <b>mức độ</b> (Cao / Trung bình / Thấp) và đề xuất xử lý.</li>
+          <li>Xem ảnh biến động, xuất báo cáo và <b>SHP / GeoJSON</b>.</li>
+        </ul>
+      </div>
+      <figure class="f-art" style="margin:0">
+        <svg viewBox="0 0 420 280" role="img" aria-label="So sánh biến động hai thời kỳ">
+          <g font-family="Segoe UI,Arial" font-size="12" font-weight="700" fill="#334155" text-anchor="middle">
+            <text x="105" y="22">Thời kỳ trước</text><text x="315" y="22">Thời kỳ sau</text>
+          </g>
+          <g stroke="#64748b" stroke-width="1.6" fill="#f1f5f9">
+            <path d="M15 36 h180 v200 h-180Z"/><path d="M15 136 h180"/><path d="M105 36 v100"/>
+            <rect x="40" y="60" width="34" height="26" fill="#cbd5e1"/>
+          </g>
+          <g stroke="#64748b" stroke-width="1.6" fill="#f1f5f9">
+            <path d="M225 36 h180 v200 h-180Z"/><path d="M225 136 h180"/><path d="M315 36 v100"/>
+            <rect x="250" y="60" width="34" height="26" fill="#cbd5e1"/>
+          </g>
+          <!-- split parcel -->
+          <path d="M225 186 h180" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6 4"/>
+          <path d="M285 136 v50" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="6 4"/>
+          <!-- new building -->
+          <rect x="340" y="62" width="40" height="34" fill="rgba(245,158,11,.35)" stroke="#d97706" stroke-width="2"/>
+          <!-- encroachment -->
+          <path d="M405 186 L418 186 L418 236 L405 236" fill="rgba(220,38,38,.2)" stroke="#dc2626" stroke-width="1.6"/>
+          <g font-family="Segoe UI,Arial" font-size="10.5" font-weight="600">
+            <rect x="225" y="244" width="62" height="20" rx="10" fill="#fee2e2"/><text x="256" y="258" text-anchor="middle" fill="#b91c1c">Tách thửa</text>
+            <rect x="293" y="244" width="62" height="20" rx="10" fill="#fef3c7"/><text x="324" y="258" text-anchor="middle" fill="#b45309">Nhà mới</text>
+            <rect x="361" y="244" width="56" height="20" rx="10" fill="#fee2e2"/><text x="389" y="258" text-anchor="middle" fill="#b91c1c">Lấn đường</text>
+          </g>
+        </svg>
+        <figcaption>Kết quả vẽ lên các layer riêng, có thể xuất báo cáo</figcaption>
+      </figure>
+    </div>
+
+    <!-- CAD core -->
+    <div class="feature reveal">
+      <div class="f-text">
+        <span class="f-tag"><i>+</i>Nền CAD</span>
+        <h3>Vẽ và sửa bản vẽ CAD hoàn toàn bằng tiếng Việt</h3>
+        <p>Không cần mở thêm phần mềm khác để xem, sửa và lưu bản vẽ AutoCAD.</p>
+        <ul class="checks">
+          <li>Mở <b>DWG / DXF mọi phiên bản AutoCAD</b> đến AutoCAD 2026.</li>
+          <li>Lưu đúng phiên bản của tệp gốc, tự giữ bản dự phòng <b>.bak</b>.</li>
+          <li>Tự thay thế font thiếu, hiển thị đúng chữ tiếng Việt.</li>
+          <li>Đổi giao diện <b>Tiếng Việt / English</b> ngay trong chương trình.</li>
+        </ul>
+      </div>
+      <figure class="f-art" style="margin:0">
+        <svg viewBox="0 0 420 220" role="img" aria-label="Các định dạng tệp được hỗ trợ">
+          <g font-family="Segoe UI,Arial" text-anchor="middle">
+            <g font-size="12" fill="#64748b"><text x="90" y="24">Đầu vào</text><text x="330" y="24">Đầu ra</text></g>
+            <g font-size="13" font-weight="700">
+              <rect x="30" y="38" width="120" height="30" rx="8" fill="#e8f0fb"/><text x="90" y="58" fill="#0f3d6e">DWG / DXF</text>
+              <rect x="30" y="76" width="120" height="30" rx="8" fill="#e8f0fb"/><text x="90" y="96" fill="#0f3d6e">CSV RTK</text>
+              <rect x="30" y="114" width="120" height="30" rx="8" fill="#e8f0fb"/><text x="90" y="134" fill="#0f3d6e">Ảnh / PDF / Scan</text>
+              <rect x="30" y="152" width="120" height="30" rx="8" fill="#e8f0fb"/><text x="90" y="172" fill="#0f3d6e">SHP / GeoJSON</text>
+              <rect x="270" y="38" width="120" height="30" rx="8" fill="#dcfce7"/><text x="330" y="58" fill="#166534">DWG / DXF</text>
+              <rect x="270" y="76" width="120" height="30" rx="8" fill="#dcfce7"/><text x="330" y="96" fill="#166534">SHP / GeoJSON</text>
+              <rect x="270" y="114" width="120" height="30" rx="8" fill="#dcfce7"/><text x="330" y="134" fill="#166534">Hồ sơ HTML / PDF</text>
+              <rect x="270" y="152" width="120" height="30" rx="8" fill="#dcfce7"/><text x="330" y="172" fill="#166534">Bảng Excel (CSV)</text>
+            </g>
+            <rect x="172" y="86" width="76" height="48" rx="12" fill="#1d4ed8"/>
+            <text x="210" y="116" font-size="16" font-weight="700" fill="#fff">CadViet</text>
+          </g>
+          <g stroke="#94a3b8" stroke-width="1.5" fill="none">
+            <path d="M150 53 C165 53 160 100 172 104"/><path d="M150 91 C162 91 162 106 172 108"/><path d="M150 129 C162 129 162 114 172 112"/><path d="M150 167 C165 167 160 120 172 116"/>
+            <path d="M248 104 C260 100 255 53 270 53"/><path d="M248 108 C258 106 258 91 270 91"/><path d="M248 112 C258 114 258 129 270 129"/><path d="M248 116 C260 120 255 167 270 167"/>
+          </g>
+        </svg>
+        <figcaption>Làm việc liền mạch với AutoCAD, QGIS, ArcGIS và Excel</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- WORKFLOW -->
+<section id="quy-trinh">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Quy trình</span>
+      <h2>Một quy trình liền mạch, từ thực địa đến hồ sơ</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><h3>Đưa dữ liệu vào</h3><p>Nhập số liệu đo RTK, hoặc số hoá bản đồ giấy, ảnh, PDF. Thửa đất nằm trên layer RANH_THUA.</p><small>Đo đạc · Số hoá</small></div>
+      <div class="step reveal"><h3>Kiểm tra &amp; sửa lỗi</h3><p>Soát và sửa lỗi topology trước khi tính diện tích chính thức hoặc xuất dữ liệu.</p><small>Kiểm tra lỗi</small></div>
+      <div class="step reveal"><h3>Lập sản phẩm</h3><p>Sơ đồ thửa, hồ sơ kỹ thuật, hướng đường của thửa, hoặc xuất SHP / DXF / GeoJSON.</p><small>Sơ đồ · Hồ sơ · Xuất dữ liệu</small></div>
+      <div class="step reveal"><h3>Theo dõi biến động</h3><p>So sánh với bản đồ hoặc ảnh thời kỳ trước để phát hiện thay đổi.</p><small>Biến động đất đai</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST -->
+<section id="bao-mat">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Dữ liệu &amp; bảo mật</span>
+      <h2>Dữ liệu đất đai của bạn không rời khỏi máy</h2>
+      <p class="lead">Các chức năng AI chạy ngay trên máy tính, phù hợp với dữ liệu nhạy cảm của cơ quan quản lý đất đai và đơn vị đo đạc.</p>
+    </div>
+    <div class="trust">
+      <div class="t reveal"><h3>Không cần Internet</h3><p>Làm việc ngoài thực địa, ở văn phòng không có mạng, hay trong mạng nội bộ cách ly đều được.</p></div>
+      <div class="t reveal"><h3>Không gửi dữ liệu ra ngoài</h3><p>Bản vẽ, số liệu đo và ảnh bản đồ chỉ được xử lý trên máy của bạn, không tải lên máy chủ nào.</p></div>
+      <div class="t reveal"><h3>Người làm chuyên môn quyết định</h3><p>AI đề xuất, đánh dấu và giải thích; kết quả luôn được hiển thị để cán bộ xem lại trước khi dùng chính thức.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- REQUIREMENTS -->
+<section id="cai-dat">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Cài đặt</span>
+      <h2>Cài đặt nhanh, kích hoạt một lần cho mỗi máy</h2>
+    </div>
+    <div class="two">
+      <div class="card reveal">
+        <h3>Yêu cầu hệ thống</h3>
+        <table>
+          <tr><td>Hệ điều hành</td><td>Windows 10 hoặc 11, bản 64-bit (khuyên dùng). Vẫn chạy trên Windows 7 SP1 / 8.1 với một số hạn chế.</td></tr>
+          <tr><td>Nền tảng</td><td>.NET Framework 4.8 (bộ cài tự kiểm tra)</td></tr>
+          <tr><td>Mở DWG/DXF từ AutoCAD 2010+</td><td>Windows 64-bit</td></tr>
+          <tr><td>Số hoá từ PDF, tự đọc số thửa</td><td>Windows 10 hoặc 11</td></tr>
+          <tr><td>Hệ toạ độ</td><td>VN-2000, toạ độ phẳng, đơn vị mét</td></tr>
+        </table>
+      </div>
+      <div class="card reveal">
+        <h3>Kích hoạt bản quyền</h3>
+        <ol class="act">
+          <li>Chạy bộ cài <b>CadViet_Setup.exe</b> và mở chương trình.</li>
+          <li>Lần đầu chạy, chương trình tạo tệp <b>data.dll</b> riêng cho máy của bạn.</li>
+          <li>Gửi tệp đó qua email (từ máy khác hoặc điện thoại cũng được — máy cài CadViet <b>không cần mạng</b>).</li>
+          <li>Nhận tệp <b>key.dll</b>, bấm <b>Nạp key.dll…</b> là dùng được.</li>
+        </ol>
+        <p style="margin-top:14px;font-size:14px;color:var(--muted)">Cập nhật Windows, đổi tên máy hay dùng VPN không làm mất bản quyền. Bộ cài kèm sẵn hướng dẫn sử dụng PDF và dữ liệu mẫu để thử từng chức năng.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="hoi-dap">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Hỏi đáp</span>
+      <h2>Câu hỏi thường gặp</h2>
+    </div>
+    <div class="faq">
+      <details class="reveal"><summary>CadViet có mở được bản vẽ AutoCAD mới không?</summary><p>Có. CadViet mở được DWG / DXF của mọi phiên bản AutoCAD đến AutoCAD 2026 (tệp từ AutoCAD 2010 trở lên cần Windows 64-bit). Khi lưu, chương trình giữ đúng phiên bản của tệp gốc; “Lưu thành…” ra tệp mới sẽ lưu dạng AutoCAD 2000–2007 để mọi phiên bản AutoCAD đều mở được.</p></details>
+      <details class="reveal"><summary>Máy RTK của tôi xuất tệp dạng nào thì dùng được?</summary><p>Tệp .csv, .txt hoặc .dat ở toạ độ phẳng VN-2000. Chương trình tự nhận cột Tên, X, Y, H, Mã, Trạng thái; nên đặt mã điểm theo thửa (ví dụ T1, T128) khi đo để tự tách đúng từng thửa.</p></details>
+      <details class="reveal"><summary>Số hoá bản đồ cần quét ở độ phân giải bao nhiêu?</summary><p>Nên quét 300 dpi, rõ nét, không nghiêng nhiều và đủ khung. Có thể nắn toạ độ bằng tỷ lệ/DPI hoặc bằng từ 3 điểm khống chế trở lên khi giấy bị co giãn.</p></details>
+      <details class="reveal"><summary>Kết quả AI có dùng ngay để nộp hồ sơ được không?</summary><p>Kết quả AI giúp tiết kiệm thời gian nhưng cần người làm chuyên môn xem lại trước khi dùng chính thức. Hồ sơ kỹ thuật là mẫu tham khảo, cần đối chiếu với mẫu theo quy định hiện hành; kết quả biến động phải kiểm tra thực địa và đối chiếu hồ sơ trước khi kết luận.</p></details>
+      <details class="reveal"><summary>Có cần kết nối Internet khi sử dụng không?</summary><p>Không. Toàn bộ chức năng chạy trên máy. Khi kích hoạt, bạn chỉ cần gửi tệp data.dll qua email từ bất kỳ thiết bị nào có mạng.</p></details>
+      <details class="reveal"><summary>Thay máy tính hoặc linh kiện thì sao?</summary><p>Mỗi key dùng cho một máy. Khi thay mainboard, CPU hoặc ổ cứng cài Windows, chỉ cần gửi lại tệp data.dll mới để nhận key mới.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta" id="lien-he">
+  <div class="wrap">
+    <h2 class="reveal">Sẵn sàng rút ngắn thời gian lập bản đồ địa chính?</h2>
+    <p class="lead reveal">Liên hệ để nhận bộ cài, hướng dẫn sử dụng và dữ liệu mẫu. Chúng tôi hỗ trợ cài đặt và kích hoạt cho từng máy.</p>
+    <a class="btn btn-primary reveal" href="mailto:docgiaychungnhan@gmail.com?subject=CadViet%20-%20Đăng%20ký%20dùng%20thử">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+      Gửi email đăng ký dùng thử</a>
+    <div><span class="mail">docgiaychungnhan@gmail.com</span></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 CadViet — Phần mềm CAD tiếng Việt cho ngành địa chính</span>
+    <span>AutoCAD là nhãn hiệu của Autodesk, Inc. CadViet không liên kết với Autodesk.</span>
+  </div>
+</footer>
+
+<script>
+  (function(){
+    var els=document.querySelectorAll('.reveal');
+    if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
+    els.forEach(function(e){io.observe(e)});
+  })();
+</script>
+</body>
+</html>
